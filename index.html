@@ -1,0 +1,975 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cyber Attack & Defense Explorer · တိုက်ခိုက်မှု ၅ မျိုး လေ့လာရေး</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;500;600;700;800&family=Figtree:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b1116;
+      --surface: #121b22;
+      --surface-2: #18242e;
+      --border: #253644;
+      --text: #eef4f8;
+      --muted: #94a8b8;
+      --primary: #14b8a6;
+      --primary-soft: rgba(20, 184, 166, 0.14);
+      --danger: #f43f5e;
+      --danger-soft: rgba(244, 63, 94, 0.14);
+      --safe: #22c55e;
+      --safe-soft: rgba(34, 197, 94, 0.14);
+      --warn: #f59e0b;
+      --font-my: 'Noto Sans Myanmar', 'Figtree', sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-my);
+      line-height: 1.7;
+    }
+
+    /* Top Header */
+    .topbar {
+      border-bottom: 1px solid var(--border);
+      background: rgba(18, 27, 34, 0.9);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+    .topbar-inner {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 12px var(--primary);
+    }
+    .brand-title {
+      font-weight: 800;
+      font-size: 1.1rem;
+      letter-spacing: 0.2px;
+    }
+    .brand-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    /* Mode Switcher (Attack vs Defense) */
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px;
+      gap: 4px;
+    }
+    .mode-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 7px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .mode-btn.active-attack {
+      background: var(--danger);
+      color: #fff;
+    }
+    .mode-btn.active-defense {
+      background: var(--safe);
+      color: #052e16;
+    }
+
+    /* Layout */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 24px 20px 60px;
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    /* Left Attack Selector */
+    .sidebar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      position: sticky;
+      top: 80px;
+    }
+    .sidebar-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      padding: 4px 8px 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .attack-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .attack-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      font-family: inherit;
+      padding: 11px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: all 0.18s ease;
+    }
+    .attack-item:hover {
+      background: var(--surface-2);
+    }
+    .attack-item.is-active {
+      background: var(--primary-soft);
+      border-color: var(--primary);
+    }
+    .attack-item-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: block;
+    }
+    .attack-item-sub {
+      font-size: 0.78rem;
+      color: var(--muted);
+      display: block;
+    }
+    .done-pill {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .attack-item.is-done .done-pill {
+      background: var(--safe-soft);
+      color: var(--safe);
+      font-weight: 700;
+    }
+
+    /* Main Interactive Stage */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+    }
+    .stage-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .kicker {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .stage-title {
+      margin: 0;
+      font-size: 1.45rem;
+      font-weight: 800;
+      line-height: 1.35;
+    }
+    .stage-desc {
+      margin: 8px 0 0;
+      color: var(--muted);
+      font-size: 0.96rem;
+    }
+
+    /* Visual Animation Canvas */
+    .canvas-wrap {
+      background: #080d11;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      margin: 18px 0;
+      position: relative;
+      overflow: hidden;
+    }
+    .canvas-badge {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .canvas-badge.attack {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border: 1px solid rgba(244, 63, 94, 0.35);
+    }
+    .canvas-badge.defense {
+      background: var(--safe-soft);
+      color: var(--safe);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+    }
+
+    @keyframes pulseFlow {
+      0% { stroke-dashoffset: 24; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .animated-line {
+      stroke-dasharray: 6 6;
+      animation: pulseFlow 0.9s linear infinite;
+    }
+
+    /* Stepper Bar (Protocol Explorer Style) */
+    .stepper-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .btn-group {
+      display: flex;
+      gap: 8px;
+    }
+    .ctrl-btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .ctrl-btn:hover {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .ctrl-btn.primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #042f2e;
+    }
+
+    .steps-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .step-box {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-top: 3px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      text-align: left;
+      color: var(--text);
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .step-box:hover {
+      background: var(--surface-2);
+    }
+    .step-box.is-current {
+      background: var(--surface-2);
+      border-color: var(--primary);
+      border-top-color: var(--primary);
+    }
+    .step-box.is-current.attack-tint {
+      border-color: var(--danger);
+      border-top-color: var(--danger);
+    }
+    .step-box.is-current.defense-tint {
+      border-color: var(--safe);
+      border-top-color: var(--safe);
+    }
+    .step-num {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: var(--primary);
+      display: block;
+    }
+    .step-name {
+      font-size: 0.82rem;
+      font-weight: 700;
+      line-height: 1.4;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Step Explanation & Info Grid */
+    .step-detail-panel {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 18px;
+    }
+    .step-detail-panel h3 {
+      margin: 0 0 6px;
+      font-size: 1.05rem;
+    }
+    .step-detail-panel p {
+      margin: 0;
+      font-size: 0.95rem;
+      color: #d3e0ea;
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 14px;
+      border-top: 1px solid var(--border);
+      padding-top: 18px;
+    }
+    .info-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--warn);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .info-card.safe {
+      border-left-color: var(--safe);
+    }
+    .info-label {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      display: block;
+      margin-bottom: 4px;
+    }
+    .info-text {
+      font-size: 0.92rem;
+      font-weight: 600;
+      margin: 0;
+    }
+
+    @media (max-width: 860px) {
+      .container { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .steps-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .steps-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-dot"></span>
+        <div>
+          <div class="brand-title">Cyber Attack &amp; Defense Explorer</div>
+          <div class="brand-sub">တိုက်ခိုက်မှု ၅ မျိုး အလုပ်လုပ်ပုံနှင့် ကာကွယ်ပုံ အဆင့်ဆင့်</div>
+        </div>
+      </div>
+
+      <div class="mode-switch" role="group" aria-label="မြင်ကွင်း ပြောင်းလဲရန်">
+        <button type="button" class="mode-btn active-attack" id="btn-mode-attack" onclick="setMode('attack')">
+          တိုက်ခိုက်ပုံ (Attack Flow)
+        </button>
+        <button type="button" class="mode-btn" id="btn-mode-defense" onclick="setMode('defense')">
+          ကာကွယ်ပုံ (Defense Mode)
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- Left Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-label">
+        <span>တိုက်ခိုက်မှု ၅ မျိုး</span>
+        <span id="progress-label">0 / 5 ပြီးစီး</span>
+      </div>
+      <div class="attack-list" id="attack-list"></div>
+    </aside>
+
+    <!-- Main Interactive Explorer -->
+    <main class="stage-card">
+      <div class="stage-header">
+        <div>
+          <span class="kicker" id="kicker-text">တိုက်ခိုက်မှု ၁ / ၅</span>
+          <h1 class="stage-title" id="main-title"></h1>
+          <p class="stage-desc" id="main-desc"></p>
+        </div>
+        <button type="button" class="ctrl-btn" id="btn-mark-done" onclick="toggleDone()">
+          လေ့လာပြီးစီးကြောင်း မှတ်မည်
+        </button>
+      </div>
+
+      <!-- Visual Flow Diagram -->
+      <div class="canvas-wrap">
+        <span class="canvas-badge attack" id="canvas-mode-badge">ATTACK SIMULATION · ဟက်ကာ တိုက်ခိုက်ပုံ</span>
+        <div id="svg-stage"></div>
+      </div>
+
+      <!-- Stepper Controls -->
+      <div class="stepper-controls">
+        <div class="btn-group">
+          <button type="button" class="ctrl-btn" onclick="prevStep()">← ရှေ့တစ်ဆင့်</button>
+          <button type="button" class="ctrl-btn primary" onclick="nextStep()">နောက်တစ်ဆင့် →</button>
+          <button type="button" class="ctrl-btn" id="btn-autoplay" onclick="toggleAutoPlay()">▶ Auto Play</button>
+        </div>
+        <span style="font-size: 0.85rem; color: var(--muted);" id="step-counter">အဆင့် 1 / 5</span>
+      </div>
+
+      <!-- 5 Steps Bar -->
+      <div class="steps-grid" id="steps-grid"></div>
+
+      <!-- Current Step Detail -->
+      <div class="step-detail-panel">
+        <h3 id="step-detail-title"></h3>
+        <p id="step-detail-desc"></p>
+      </div>
+
+      <!-- Bottom Signs & Protection Cards -->
+      <div class="summary-grid">
+        <div class="info-card">
+          <span class="info-label">သတိပြုရမည့် လက္ခဏာ</span>
+          <p class="info-text" id="sign-text"></p>
+        </div>
+        <div class="info-card safe">
+          <span class="info-label">ကာကွယ်ရန် နည်းလမ်း</span>
+          <p class="info-text" id="guard-text"></p>
+        </div>
+      </div>
+    </main>
+  </div>
+
+<script>
+const DATA = [
+  {
+    id: 'phishing',
+    short: '၁။ Phishing',
+    sub: 'အယောင်ဆောင် အီးမေးလ်/လင့်ခ်',
+    title: '၁။ Phishing (အယောင်ဆောင် အီးမေးလ်နှင့် မက်ဆေ့ချ်များ)',
+    desc: 'တရားဝင် အစစ်အမှန်ဟု ထင်ရသော အီးမေးလ်အတု၊ SMS သို့မဟုတ် Website အတုများ ပေးပို့၍ Password, Credit Card နှင့် ဘဏ်အချက်အလက်များကို လိမ်လည်ရယူခြင်း ဖြစ်သည်။',
+    sign: 'Verify လုပ်ခိုင်းခြင်း၊ Login စာမျက်နှာအတုသို့ ခေါ်ဆောင်ခြင်း',
+    guard: 'Sender ကို စစ်ဆေးပါ၊ အလုပ်နှင့် ကိုယ်ရေး Gmail ခွဲထားပါ၊ Email Filter သုံးပါ၊ Link မနှိပ်မီ သေချာစစ်ဆေးပါ',
+    actors: {
+      left: { title: 'ဟက်ကာ (Attacker)', sub: 'ဘဏ်/ဌာန ဟန်ဆောင်' },
+      mid: { title: 'Email / SMS အတု', sub: 'Verify Link ပါဝင်' },
+      right: { title: 'ဝန်ထမ်း / အသုံးပြုသူ', sub: 'Login အချက်အလက်' }
+    },
+    steps: [
+      {
+        name: 'စာမျက်နှာအတု ဖန်တီး',
+        attackTitle: 'အဆင့် ၁ — ဘဏ်/ဆေးရုံ Login စာမျက်နှာအတု ဖန်တီးခြင်း',
+        attackDesc: 'ဟက်ကာသည် တရားဝင် ဝဘ်ဆိုက်နှင့် ချွတ်စွပ်တူသော Login စာမျက်နှာအတု (Fake URL) ကို ကြိုတင်တည်ဆောက်ထားသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၁ — တရားဝင် Bookmark များသာ သုံးခြင်း',
+        defenseDesc: 'အလုပ်သုံးစနစ်နှင့် ဘဏ်ဝဘ်ဆိုက်များကို အီးမေးလ်လင့်ခ်မှ မဝင်ဘဲ ကိုယ်တိုင်သိမ်းထားသော Bookmark မှသာ ဝင်ရောက်ပါ။',
+        flow: 'left-to-mid'
+      },
+      {
+        name: 'Verify မေးလ်ပို့ခြင်း',
+        attackTitle: 'အဆင့် ၂ — “သင့်အကောင့်ကို Verify လုပ်ရန်” အီးမေးလ်ပို့ခြင်း',
+        attackDesc: '“သင့်အကောင့် ပိတ်သိမ်းခံရတော့မည်၊ ချက်ချင်း Verify လုပ်ပါ” ဟု စိတ်လောအောင် ရေးသားထားသော အီးမေးလ်/SMS ပေးပို့သည်။',
+        defenseTitle: 'ကာကွယ်မှု ၂ — Sender အီးမေးလ်လိပ်စာ စစ်ဆေးခြင်း',
+        defenseDesc: 'ပေးပို့သူ၏ အီးမေးလ်လိပ်စာ အပြည့်အစုံ (Domain အတု/စာလုံးပေါင်းမှား) ကို သေချာစစ်ဆေးပြီး Email Filter ဖွင့်ထားပါ။',
+        flow: 'mid-to-right'
+      },
+      {
+        name: 'Link ကို နှိပ်မိခြင်း',
+        attackTitle: 'အဆင့် ၃ — သုံးစွဲသူက Link ကို စစ်ဆေးမှုမရှိဘဲ နှိပ်မိခြင်း',
+        attackDesc: 'သုံးစွဲသူသည် Link လိပ်စာအစစ် ဟုတ်/မဟုတ် မစစ်ဆေးဘဲ နှိပ်လိုက်သဖြင့် ဟက်ကာ၏ စာမျက်နှာအတုဆီသို့ ရောက်သွားသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၃ — Link ပေါ် Mouse တင်၍ စစ်ဆေးခြင်း',
+        defenseDesc: 'Link ကို မနှိပ်မီ Mouse တင်၍ အောက်ခြေတွင် ပေါ်လာသော URL လိပ်စာအမှန်နှင့် https:// ကို အရင်စစ်ဆေးပါ။',
+        flow: 'right-to-mid'
+      },
+      {
+        name: 'Password ရိုက်ထည့်မိ',
+        attackTitle: 'အဆင့် ၄ — Username နှင့် Password ရိုက်ထည့်လိုက်ခြင်း',
+        attackDesc: 'စာမျက်နှာအတုထဲတွင် အီးမေးလ်၊ Password နှင့် ဘဏ်ကတ်အချက်အလက်များကို ရိုက်ထည့်လိုက်မိသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၄ — အလုပ်နှင့် ကိုယ်ရေး Gmail ခွဲထားခြင်း',
+        defenseDesc: 'အလုပ်သုံး အီးမေးလ်နှင့် ကိုယ်ပိုင် အီးမေးလ်/Password များကို သီးခြားစီ ခွဲထားခြင်းဖြင့် တစ်ခုပေါက်ကြားလျှင် အားလုံးမပါသွားအောင် ကာကွယ်နိုင်သည်။',
+        flow: 'right-to-left'
+      },
+      {
+        name: 'အကောင့် ခိုးယူခံရခြင်း',
+        attackTitle: 'အဆင့် ၅ — ဟက်ကာက အကောင့်အစစ်ထဲ ဝင်ရောက်ထိန်းချုပ်ခြင်း',
+        attackDesc: 'ရရှိသွားသော Password ဖြင့် ဟက်ကာက အကောင့်အစစ်ထဲ ဝင်ရောက်ကာ ဒေတာခိုးယူခြင်းနှင့် ငွေလွှဲခြင်းများ ပြုလုပ်သည်။',
+        defenseTitle: 'ကာကွယ်မှု ၅ — 2FA ဖွင့်ထားခြင်းနှင့် IT သို့ သတင်းပို့ခြင်း',
+        defenseDesc: '2FA ဖွင့်ထားပါက Password ရသွားသော်လည်း ဟက်ကာ ဝင်မရပါ။ သံသယရှိပါက IT ဌာနသို့ ချက်ချင်း အကြောင်းကြားပါ။',
+        flow: 'blocked'
+      }
+    ]
+  },
+  {
+    id: 'social',
+    short: '၂။ Social Engineering',
+    sub: 'စိတ်ပိုင်းဆိုင်ရာ လှည့်စားမှု',
+    title: '၂။ Social Engineering Attack (စိတ်ပိုင်းဆိုင်ရာ လှည့်စားတိုက်ခိုက်မှု)',
+    desc: 'နည်းပညာထက် လူသား၏ စိတ်လောမှု၊ ကြောက်ရွံ့မှုနှင့် ယုံကြည်လွယ်မှုကို အသုံးချ၍ ဟန်ဆောင်ဖုန်းခေါ်ခြင်း၊ App/Game အတုနှင့် Malicious USB တို့ဖြင့် လှည့်စားခြင်း ဖြစ်သည်။',
+    sign: 'အချိန်ကန့်သတ် ခြိမ်းခြောက်ခြင်း၊ IT/ဆရာဝန် ဟန်ဆောင်၍ Password တောင်းခြင်း',
+    guard: 'ထပ်မံစစ်ဆေး၍ သံသယရှိပါက ငြင်းပယ်ပါ၊ Email/Password ခွဲသုံးပါ၊ Multi-Factor Authentication (MFA) သုံးပါ',
+    actors: {
+      left: { title: 'ဟက်ကာ (Impersonator)', sub: 'IT ဝန်ထမ်း/ဆရာဝန် ဟန်ဆောင်' },
+      mid: { title: 'စိတ်ပိုင်းဆိုင်ရာ ထောင်ချောက်', sub: 'ဖုန်း/USB/မက်လုံးအတု' },
+      right: { title: 'ဆေးရုံဝန်ထမ်း', sub: 'လူနာမှတ်တမ်း/စနစ်' }
+    },
+    steps: [
+      {
+        name: 'ပစ်မှတ် လေ့လာခြင်း',
+        attackTitle: 'အဆင့် ၁ — ဝန်ထမ်း၏ ရာထူးနှင့် အချက်အလက် စုဆောင်းခြင်း',
+        attackDesc: 'ဟက်ကာသည် အဖွဲ့အစည်းရှိ ဝန်ထမ်းအမည်၊ ဌာနနှင့် အထက်လူကြီးအမည်များကို ကြိုတင်စုံစမ်းထားသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၁ — လုပ်ငန်းတွင်း အချက်အလက် မမျှဝေခြင်း',
+        defenseDesc: 'ဌာနတွင်း အသုံးပြုသည့် စနစ်အမည်များနှင့် ဝန်ထမ်းအချက်အလက်များကို ပြင်ပတွင် ထုတ်ဖော်မပြောပါနှင့်။',
+        flow: 'left-to-mid'
+      },
+      {
+        name: 'ဟန်ဆောင် ဆက်သွယ်ခြင်း',
+        attackTitle: 'အဆင့် ၂ — IT ဌာန သို့မဟုတ် ဆရာဝန်ဟန်ဆောင် ဖုန်းဆက်ခြင်း',
+        attackDesc: '“IT ဌာနကပါ၊ စနစ်ပြင်ဖို့ Password ခဏပေးပါ” သို့မဟုတ် “၁၄ ရက်အတွင်း အကောင့်ပိတ်မည်” ဟု ဖိအားပေးသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၂ — မည်သူ့ကိုမျှ Password မပေးခြင်း',
+        defenseDesc: 'တရားဝင် IT ဌာန အစစ်အမှန်သည် မည်သည့်အခါမျှ ဝန်ထမ်း၏ Password ကို ဖုန်းဆက်တောင်းခံခြင်း မပြုပါ။',
+        flow: 'mid-to-right'
+      },
+      {
+        name: 'USB / App ထောင်ချောက်',
+        attackTitle: 'အဆင့် ၃ — လမ်းတွင်တွေ့သော USB သို့မဟုတ် Free Game အတု',
+        attackDesc: 'ရုံးရှေ့တွင် ကျကျန်ခဲ့ဟန်ဆောင်ထားသော Malicious USB Stick သို့မဟုတ် “သင် ထီပေါက်သည်” စစ်တမ်းအတုဖြင့် မျှားခေါ်သည်။',
+        defenseTitle: 'ကာကွယ်မှု ၃ — ပြင်ပ USB များ လုံးဝ မထိုးခြင်း',
+        defenseDesc: 'ပိုင်ရှင်မသိသော USB Stick များကို ရုံးကွန်ပျူတာတွင် လုံးဝတပ်ဆင်အသုံးမပြုဘဲ IT ဌာနသို့ အပ်နှံပါ။',
+        flow: 'mid-to-right'
+      },
+      {
+        name: 'အလျင်စလို လုပ်မိခြင်း',
+        attackTitle: 'အဆင့် ၄ — စိတ်လောပြီး အချက်အလက် ပေးမိခြင်း',
+        attackDesc: 'အထက်လူကြီး အမိန့်ဟု ထင်မှတ်ကာ လူနာမှတ်တမ်း သို့မဟုတ် Login အချက်အလက်များကို ပေးပို့လိုက်မိသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၄ — တရားဝင် ဖုန်းနံပါတ်ဖြင့် ပြန်လည်အတည်ပြုခြင်း',
+        defenseDesc: 'တောင်းဆိုသူ၏ ဖုန်းကိုချ၍ ရုံးတွင်း တရားဝင် ဖုန်းနံပါတ်မှတဆင့် သက်ဆိုင်ရာဌာနသို့ ပြန်လည်မေးမြန်း အတည်ပြုပါ။',
+        flow: 'right-to-left'
+      },
+      {
+        name: 'MFA ဖြင့် တားဆီးခြင်း',
+        attackTitle: 'အဆင့် ၅ — ဟက်ကာက အတွင်းစနစ်သို့ ထိုးဖောက်ခြင်း',
+        attackDesc: 'ရရှိသွားသော အချက်အလက်ဖြင့် ဟက်ကာက ဆေးရုံစနစ်အတွင်းသို့ ဝင်ရောက်ရန် ကြိုးပမ်းသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၅ — Multi-Factor Authentication (MFA) ခံထားခြင်း',
+        defenseDesc: 'MFA ဖွင့်ထားသဖြင့် Password ပေါက်ကြားသွားသည့်တိုင် ဟက်ကာ၏ ဝင်ရောက်မှုကို အောင်မြင်စွာ ပိတ်ဆို့နိုင်သည်။',
+        flow: 'blocked'
+      }
+    ]
+  },
+  {
+    id: 'ddos',
+    short: '၃။ DoS / DDoS',
+    sub: 'Server ရပ်ဆိုင်းအောင် တိုက်ခိုက်မှု',
+    title: '၃။ Denial of Service (DoS / DDoS Attack)',
+    desc: 'Server များ၊ Network များနှင့် အင်တာနက်စာမျက်နှာများကို အသုံးပြုခွင့်မရစေရန် အဝေးမှ အဆက်မပြတ် ထိုးဖောက်တိုက်ခိုက်၍ ဝန်ဆောင်မှု ရပ်ဆိုင်းစေခြင်း ဖြစ်သည်။',
+    sign: 'Server/EMR စနစ် ရုတ်တရက် ဝင်မရခြင်း၊ ကွန်ယက် ပြတ်တောက်နှေးကွေးခြင်း',
+    guard: 'DDoS Protection, High Availability (HA) Clusters, Cloud Backup နှင့် ပုံမှန် Hardware Maintenance',
+    actors: {
+      left: { title: 'Botnet (Zombies ထောင်ချီ)', sub: 'ထိန်းချုပ်ခံ စက်များ' },
+      mid: { title: 'အင်တာနက် လမ်းကြောင်း', sub: 'Traffic အဆမတန် ပို့လွှတ်' },
+      right: { title: 'ဆေးရုံ EMR Server', sub: 'လူနာမှတ်တမ်း စနစ်' }
+    },
+    steps: [
+      {
+        name: 'Botnet စုစည်းခြင်း',
+        attackTitle: 'အဆင့် ၁ — ကွန်ပျူတာ ထောင်သောင်းချီကို Botnet အဖြစ် စုစည်းခြင်း',
+        attackDesc: 'ဟက်ကာသည် Malware ကူးစက်ခံထားရသော ကွန်ပျူတာပေါင်းများစွာ (Zombies) ကို အဝေးမှ ထိန်းချုပ်အမိန့်ပေးရန် ပြင်ဆင်သည်။',
+        defenseTitle: 'ကာကွယ်မှု ၁ — ရုံးစက်များ Zombie မဖြစ်အောင် Update လုပ်ခြင်း',
+        defenseDesc: 'ရုံးတွင်း ကွန်ပျူတာအားလုံးကို OS နှင့် Antivirus ပုံမှန် Update လုပ်ထားခြင်းဖြင့် Botnet အဖြစ် အသုံးချမခံရအောင် ကာကွယ်ပါ။',
+        flow: 'left-to-mid'
+      },
+      {
+        name: 'Traffic အလုံးအရင်းပို့',
+        attackTitle: 'အဆင့် ၂ — Server ဆီသို့ Request သန်းပေါင်းများစွာ တပြိုင်နက် ပို့ခြင်း',
+        attackDesc: 'စက်ပေါင်းထောင်ချီမှ တစ်စက္ကန့်အတွင်း မရေမတွက်နိုင်သော ဝင်ရောက်မှုအတု (Fake Traffic) များကို Server ဆီ ပစ်လွှတ်သည်။',
+        defenseTitle: 'ကာကွယ်မှု ၂ — DDoS Protection Firewall ဖြင့် စစ်ထုတ်ခြင်း',
+        defenseDesc: 'DDoS Protection စနစ်က ပုံမှန်မဟုတ်သော Traffic အတုများကို Server ဆီ မရောက်မီ အဝင်ဝတွင် ကြိုတင်ဖြတ်တောက်ပေးသည်။',
+        flow: 'mid-to-right'
+      },
+      {
+        name: 'Bandwidth ပြည့်ကျပ်',
+        attackTitle: 'အဆင့် ၃ — အင်တာနက်လိုင်းနှင့် Server ဝန်အား ပြည့်ကျပ်သွားခြင်း',
+        attackDesc: 'Server သည် တိုက်ခိုက်မှု Request အတုများကို ဖြေရှင်းနေရသဖြင့် CPU နှင့် Bandwidth 100% ပြည့်ကျပ်သွားသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၃ — High Availability (HA) Clusters ခွဲဝေထမ်းဆောင်ခြင်း',
+        defenseDesc: 'Server တစ်လုံးတည်းအစား HA Clusters များဖြင့် ဝန်အားကို ခွဲဝေထမ်းဆောင်စေခြင်းဖြင့် စနစ်မပြိုလဲအောင် ထိန်းထားသည်။',
+        flow: 'mid-to-right'
+      },
+      {
+        name: 'ဝန်ဆောင်မှု ရပ်ဆိုင်းခြင်း',
+        attackTitle: 'အဆင့် ၄ — ဆရာဝန်နှင့် ဝန်ထမ်းအစစ်များ စနစ်ဝင်မရတော့ခြင်း',
+        attackDesc: 'Connection ပြတ်တောက်ခြင်း၊ EMR Server ရပ်ဆိုင်းခြင်းတို့ကြောင့် လူနာကုသမှု ဝန်ဆောင်မှုများ ကြာမြင့်စွာ စောင့်ဆိုင်းရသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၄ — Cloud Backup မှ အရေးပေါ် ဆက်လက်လည်ပတ်ခြင်း',
+        defenseDesc: 'ပင်မ Server နှေးကွေးနေချိန်တွင် လုံခြုံသော Cloud Backup စနစ်မှတဆင့် အရေးကြီး လူနာမှတ်တမ်းများကို ဆက်လက်ကြည့်ရှုနိုင်သည်။',
+        flow: 'right-to-left'
+      },
+      {
+        name: 'Availability ထိန်းသိမ်း',
+        attackTitle: 'အဆင့် ၅ — CIA Triad ၏ Availability ကျိုးပေါက်ခြင်း',
+        attackDesc: 'လိုအပ်သည့်အချိန်တွင် စနစ်ကို အသုံးပြုခွင့်မရတော့ဘဲ ကျန်းမာရေးဝန်ဆောင်မှု ရပ်ဆိုင်းသွားရသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၅ — ပုံမှန် Hardware Maintenance နှင့် Monitoring',
+        defenseDesc: 'ပုံမှန်စစ်ဆေးထိန်းသိမ်းမှုနှင့် DDoS Protection တို့ကြောင့် ဝန်ဆောင်မှု မပြတ်တောက်ဘဲ ဆက်လက်လည်ပတ်နိုင်သည်။',
+        flow: 'blocked'
+      }
+    ]
+  },
+  {
+    id: 'mitm',
+    short: '၄။ Man-In-The-Middle',
+    sub: 'Free Wi-Fi ကြားဖြတ်ခိုးယူမှု',
+    title: '၄။ Man In The Middle Attack (MitM / Evil Twin)',
+    desc: 'ဆက်သွယ်ပြောဆိုနေသူ နှစ်ဦးကြားတွင် ဟက်ကာက ကြားဖြတ်ဝင်ရောက်၍ ဒေတာခိုးယူခြင်း ဖြစ်သည်။ ကော်ဖီဆိုင်၊ လေဆိပ်၊ ဟိုတယ်များရှိ Free Public Wi-Fi များတွင် အဖြစ်များဆုံး ဖြစ်သည်။',
+    sign: 'စကားဝှက်မဲ့ Public Wi-Fi (“Coffee Shop Free WiFi”) နှင့် https:// မပါသော လိပ်စာများ',
+    guard: 'https:// သော့ခလောက် စစ်ပါ၊ VPN ခံသုံးပါ၊ ဘဏ်/အလုပ်ကိစ္စများကို Public Wi-Fi ရှောင်၍ Mobile Data ဖြင့်သာ သုံးပါ',
+    actors: {
+      left: { title: 'သင့်ဖုန်း / Laptop', sub: 'ကော်ဖီဆိုင်/လေဆိပ်' },
+      mid: { title: 'Evil Twin Wi-Fi (ဟက်ကာ)', sub: 'ကြားဖြတ်စောင့်ကြည့်သူ' },
+      right: { title: 'Website / ဘဏ် Server', sub: 'မူရင်း ဆာဗာ' }
+    },
+    steps: [
+      {
+        name: 'Wi-Fi အတု လွှင့်ခြင်း',
+        attackTitle: 'အဆင့် ၁ — “Coffee Shop Free WiFi” အမည်ဖြင့် Wi-Fi အတု လွှင့်ခြင်း',
+        attackDesc: 'ဟက်ကာသည် အများပြည်သူနေရာတွင် ဆိုင်နာမည်နှင့် တူညီသော စကားဝှက်မဲ့ Free Wi-Fi အတု (Evil Twin) ကို လွှင့်ထားသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၁ — Public Wi-Fi အသုံးပြုခြင်းမှ ရှောင်ကြဉ်ခြင်း',
+        defenseDesc: 'အလုပ်ကိစ္စနှင့် ဘဏ်ကိစ္စများ အသုံးပြုရန်အတွက် အခမဲ့ Public Wi-Fi များကို မချိတ်ဆက်ဘဲ ကိုယ်ပိုင် Mobile Data ကိုသာ သုံးပါ။',
+        flow: 'mid-to-left'
+      },
+      {
+        name: 'အလိုအလျောက် ချိတ်မိ',
+        attackTitle: 'အဆင့် ၂ — သုံးစွဲသူ၏ ဖုန်း/ကွန်ပျူတာက Wi-Fi အတုနှင့် ချိတ်ဆက်မိခြင်း',
+        attackDesc: 'အခမဲ့ အင်တာနက်ရသဖြင့် သုံးစွဲသူက ချိတ်ဆက်လိုက်ရာ အင်တာနက်ဒေတာအားလုံး ဟက်ကာ၏ စက်မှတဆင့် ဖြတ်သန်းသွားသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၂ — VPN (Virtual Private Network) ခံသုံးခြင်း',
+        defenseDesc: 'မဖြစ်မနေ Wi-Fi သုံးရပါက VPN အရင်ဖွင့်ခြင်းဖြင့် သင့်ဒေတာလမ်းကြောင်းကို လုံခြုံသော ဥမင်လမ်းကြောင်း (Encrypted Tunnel) အဖြစ် ပြောင်းလဲပါ။',
+        flow: 'left-to-mid'
+      },
+      {
+        name: 'Interception & Decryption',
+        attackTitle: 'အဆင့် ၃ — ကြားဖြတ်ဖမ်းယူခြင်း (Interception) နှင့် ဖော်ကောင်လုပ်ခြင်း',
+        attackDesc: 'http:// သာသုံးထားသော စာမျက်နှာများမှ ပို့လိုက်သည့် Password နှင့် စာသားများကို ဟက်ကာက ကြားမှ အတိုင်းသား ဖတ်ယူသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၃ — URL ရှေ့တွင် https:// သော့ခလောက် စစ်ဆေးခြင်း',
+        defenseDesc: 'https:// ပါရှိပါက ဒေတာများကို Code ပြောင်းပေးပို့သဖြင့် ကြားဖြတ်ဖမ်းယူမိသော်လည်း ဟက်ကာ ဖတ်၍မရနိုင်ပါ။',
+        flow: 'mid-to-right'
+      },
+      {
+        name: 'Manipulation လွှဲခြင်း',
+        attackTitle: 'အဆင့် ၄ — Website အတုဆီသို့ လမ်းကြောင်းလွှဲခြင်း (Manipulation)',
+        attackDesc: 'ဟက်ကာသည် သင်ဝင်လိုသော ဘဏ်စာမျက်နှာအစား ၎င်းပြင်ဆင်ထားသော စာမျက်နှာအတုဆီသို့ လမ်းကြောင်းပြောင်းပို့လိုက်သည်။',
+        defenseTitle: 'ကာကွယ်မှု ၄ — Browser လုံခြုံရေး သတိပေးချက်ကို လိုက်နာခြင်း',
+        defenseDesc: 'Browser တွင် “Your connection is not private” ဟု သတိပေးပါက ဆက်မဝင်ဘဲ ချက်ချင်း ပိတ်ပစ်ပါ။',
+        flow: 'mid-to-left'
+      },
+      {
+        name: 'ဒေတာ လုံခြုံစွာ ရောက်ရှိ',
+        attackTitle: 'အဆင့် ၅ — ဘဏ်အကောင့်နှင့် လူနာဒေတာများ ခိုးယူခံရခြင်း',
+        attackDesc: 'သုံးစွဲသူ မသိလိုက်ဘဲ ကြားဖြတ်တိုက်ခိုက်မှုကြောင့် အရေးကြီး Password နှင့် ဒေတာများ ဆုံးရှုံးသွားရသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၅ — VPN + HTTPS + Mobile Data ဖြင့် အပြည့်အဝ ကာကွယ်နိုင်',
+        defenseDesc: 'လုံခြုံရေးအလွှာများ ခံထားသဖြင့် ဟက်ကာ ကြားဖြတ်ဝင်ရောက်ခွင့် မရဘဲ Server ဆီသို့ တိုက်ရိုက် ဘေးကင်းစွာ ရောက်ရှိသည်။',
+        flow: 'blocked'
+      }
+    ]
+  },
+  {
+    id: 'osint',
+    short: '၅။ OSINT နှင့် PII ခိုးယူမှု',
+    sub: 'Social Media မှ ကိုယ်ရေးဒေတာ',
+    title: '၅။ OSINT နှင့် PII (Personally Identifiable Information) ခိုးယူမှု',
+    desc: 'Social Media ပေါ်တွင် တင်ထားသော ဓာတ်ပုံ၊ မှတ်ပုံတင်၊ မွေးနေ့စသည့် အချက်အလက်များ (OSINT) ကို စုဆောင်း၍ ကိုယ်ရေးအချက်အလက် (PII) ခိုးယူကာ Identity Fraud ကျူးလွန်ခြင်း ဖြစ်သည်။',
+    sign: 'Social Media ပေါ်တွင် မှတ်ပုံတင်/လိပ်စာ မျှဝေမိခြင်း၊ ကံစမ်းမဲပေါက်သည်ဟု ဖုန်းဆက် OTP တောင်းခြင်း',
+    guard: '2FA ဖွင့်ပါ၊ Recovery mail/phone ထည့်ပါ၊ OTP မည်သူ့ကိုမျှ မပေးပါနှင့်၊ ပေါက်ကြားပါက ရဲစခန်းတွင် တိုင်ကြားပါ',
+    actors: {
+      left: { title: 'Social Media / Public', sub: 'ပို့စ်၊ ဓာတ်ပုံ၊ မှတ်ပုံတင်' },
+      mid: { title: 'OSINT စုဆောင်းသူ (ဟက်ကာ)', sub: 'PII & BIO Data စုစည်း' },
+      right: { title: 'Dark Web / Identity Fraud', sub: 'ဘဏ်/ချေးငွေ အတုဖွင့်' }
+    },
+    steps: [
+      {
+        name: 'Social Media တင်မိ',
+        attackTitle: 'အဆင့် ၁ — Social Media ပေါ်တွင် ကိုယ်ရေးအချက်အလက်များ တင်မိခြင်း',
+        attackDesc: 'မွေးနေ့ပွဲဓာတ်ပုံ၊ မှတ်ပုံတင် (IC)၊ ယာဉ်မောင်းလိုင်စင်၊ နေရပ်လိပ်စာနှင့် ဝန်ထမ်းကတ်ပုံများကို Public ဖြင့် တင်မိသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၁ — ကိုယ်ရေးအချက်အလက်များ အွန်လိုင်းတွင် မတင်ခြင်း',
+        defenseDesc: 'မှတ်ပုံတင်၊ လိပ်စာ၊ ဖုန်းနံပါတ်နှင့် ဝန်ထမ်းကတ် ဓာတ်ပုံများကို Social Media ပေါ်တွင် လုံးဝ မမျှဝေပါနှင့်။',
+        flow: 'left-to-mid'
+      },
+      {
+        name: 'OSINT ဖြင့် စုဆောင်း',
+        attackTitle: 'အဆင့် ၂ — OSINT နည်းလမ်းဖြင့် အချက်အလက်များ စုစည်းခြင်း',
+        attackDesc: 'ဟက်ကာသည် အွန်လိုင်းတွင် အလွယ်တကူရနိုင်သော အချက်အလက်များကို ဆက်စပ်၍ သင့်ကိုယ်ရေးရာဇဝင် အပြည့်အစုံကို တည်ဆောက်သည်။',
+        defenseTitle: 'ကာကွယ်မှု ၂ — Social Media Privacy Settings တင်းကြပ်ထားခြင်း',
+        defenseDesc: 'မိမိ၏ ပို့စ်များနှင့် ကိုယ်ရေးအချက်အလက်များကို မိတ်ဆွေရင်းများသာ မြင်နိုင်အောင် Privacy ကန့်သတ်ထားပါ။',
+        flow: 'left-to-mid'
+      },
+      {
+        name: 'PII နှင့် BIO Data ရယူ',
+        attackTitle: 'အဆင့် ၃ — ပြင်ဆင်မရသော PII နှင့် BIO Data များ ရရှိသွားခြင်း',
+        attackDesc: 'အမည်၊ မွေးသက္ကရာဇ်၊ မှတ်ပုံတင်နှင့် Face ID / Fingerprint / သွေးအမျိုးအစားစသည့် အစားထိုးမရသော ဒေတာများ ခိုးယူခံရသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၃ — 2FA နှင့် Recovery Mail/Phone ခိုင်မာစွာ ထည့်ထားခြင်း',
+        defenseDesc: 'အကောင့်တိုင်းတွင် 2FA ဖွင့်ထားပြီး ကိုယ်ပိုင် Recovery Email နှင့် ဖုန်းနံပါတ်များကို လုံခြုံစွာ ချိတ်ဆက်ထားပါ။',
+        flow: 'mid-to-right'
+      },
+      {
+        name: 'OTP လိမ်တောင်းခြင်း',
+        attackTitle: 'အဆင့် ၄ — ကံစမ်းမဲပေါက်သည်ဟု ဖုန်းဆက်၍ OTP တောင်းခြင်း',
+        attackDesc: 'ရရှိထားသော အချက်အလက်များကို ရွတ်ပြ၍ ယုံကြည်အောင်ပြောပြီး ဖုန်းထဲဝင်လာသော OTP ကုဒ်ကို လိမ်လည်တောင်းယူသည်။',
+        defenseTitle: 'ကာကွယ်မှု ၄ — OTP ကုဒ်ကို မည်သူ့ကိုမျှ လုံးဝ မပေးခြင်း',
+        defenseDesc: 'ဘဏ်ဝန်ထမ်းဖြစ်စေ၊ ဆုမဲဌာနဖြစ်စေ OTP တောင်းခံပါက လိမ်လည်မှုဖြစ်ကြောင်း သိရှိပြီး ဖုန်းချလိုက်ပါ။',
+        flow: 'mid-to-right'
+      },
+      {
+        name: 'Identity Fraud ကျူးလွန်',
+        attackTitle: 'အဆင့် ၅ — Dark Web တွင် ရောင်းချ၍ ဘဏ်/ချေးငွေ အတုဖွင့်ခြင်း',
+        attackDesc: 'သင့်နာမည်ဖြင့် တရားမဝင် Crypto/ဘဏ်အကောင့် ဖွင့်ခြင်း၊ ငွေကြေးခဝါချခြင်းနှင့် ချေးငွေယူခြင်း (Identity Fraud) ပြုလုပ်သည်။',
+        defenseTitle: 'ကာကွယ်မှု ၅ — ပေါက်ကြားပါက ရဲစခန်းတွင် တရားဝင် တိုင်ကြားခြင်း',
+        defenseDesc: 'မိမိမှတ်ပုံတင်/အချက်အလက် ပေါက်ကြားအသုံးချခံရပါက နောက်ဆက်တွဲ တရားဝင်ပြဿနာများ ကာကွယ်ရန် ရဲစခန်းတွင် ချက်ချင်း တိုင်ကြားပါ။',
+        flow: 'blocked'
+      }
+    ]
+  }
+];
+
+let currentAttackIdx = 0;
+let currentStepIdx = 0;
+let currentMode = 'attack';
+let completedSet = new Set();
+let autoPlayTimer = null;
+
+function setMode(mode) {
+  currentMode = mode;
+  const btnA = document.getElementById('btn-mode-attack');
+  const btnD = document.getElementById('btn-mode-defense');
+  const badge = document.getElementById('canvas-mode-badge');
+
+  if (mode === 'attack') {
+    btnA.className = 'mode-btn active-attack';
+    btnD.className = 'mode-btn';
+    badge.className = 'canvas-badge attack';
+    badge.textContent = 'ATTACK SIMULATION · ဟက်ကာ တိုက်ခိုက်ပုံ';
+  } else {
+    btnA.className = 'mode-btn';
+    btnD.className = 'mode-btn active-defense';
+    badge.className = 'canvas-badge defense';
+    badge.textContent = 'DEFENSE SIMULATION · ကြိုတင်ကာကွယ်တားဆီးပုံ';
+  }
+  renderAll();
+}
+
+function selectAttack(idx) {
+  currentAttackIdx = idx;
+  currentStepIdx = 0;
+  renderAll();
+}
+
+function selectStep(idx) {
+  currentStepIdx = idx;
+  renderAll();
+}
+
+function nextStep() {
+  currentStepIdx = (currentStepIdx + 1) % 5;
+  renderAll();
+}
+
+function prevStep() {
+  currentStepIdx = (currentStepIdx - 1 + 5) % 5;
+  renderAll();
+}
+
+function toggleAutoPlay() {
+  const btn = document.getElementById('btn-autoplay');
+  if (autoPlayTimer) {
+    clearInterval(autoPlayTimer);
+    autoPlayTimer = null;
+    btn.textContent = '▶ Auto Play';
+  } else {
+    btn.textContent = '⏸ Stop';
+    autoPlayTimer = setInterval(() => {
+      nextStep();
+    }, 2600);
+  }
+}
+
+function toggleDone() {
+  const id = DATA[currentAttackIdx].id;
+  if (completedSet.has(id)) {
+    completedSet.delete(id);
+  } else {
+    completedSet.add(id);
+  }
+  renderAll();
+}
+
+function buildSvgDiagram(item, step, mode) {
+  const isDefense = mode === 'defense';
+  const activeColor = isDefense ? '#22c55e' : '#f43f5e';
+  const midStroke = isDefense ? '#22c55e' : '#f43f5e';
+  const midFill = isDefense ? 'rgba(34, 197, 94, 0.12)' : 'rgba(244, 63, 94, 0.12)';
+  const midLabel = isDefense ? '🛡️ ကာကွယ်ရေး အလွှာ (Shield)' : item.actors.mid.title;
+  const midSub = isDefense ? 'စစ်ဆေးတားဆီး ပိတ်ဆို့ထား' : item.actors.mid.sub;
+
+  let line1Active = false;
+  let line2Active = false;
+  let reverse1 = false;
+  let reverse2 = false;
+
+  if (step.flow === 'left-to-mid') { line1Active = true; }
+  if (step.flow === 'mid-to-right') { line2Active = true; }
+  if (step.flow === 'mid-to-left') { line1Active = true; reverse1 = true; }
+  if (step.flow === 'right-to-mid') { line2Active = true; reverse2 = true; }
+  if (step.flow === 'right-to-left') { line1Active = true; line2Active = true; reverse1 = true; reverse2 = true; }
+  if (step.flow === 'blocked') { line1Active = true; line2Active = !isDefense; }
+
+  return `
+    <svg viewBox="0 0 820 190" width="100%" height="auto" role="img" aria-label="တိုက်ခိုက်မှုနှင့် ကာကွယ်မှု လမ်းကြောင်းပြပုံ">
+      <!-- Left Node -->
+      <rect x="20" y="42" width="210" height="106" rx="12" fill="#121b22" stroke="#253644" stroke-width="2"/>
+      <text x="125" y="86" text-anchor="middle" fill="#eef4f8" font-size="14" font-weight="800">${item.actors.left.title}</text>
+      <text x="125" y="112" text-anchor="middle" fill="#94a8b8" font-size="12">${item.actors.left.sub}</text>
+
+      <!-- Middle Node -->
+      <rect x="305" y="34" width="210" height="122" rx="14" fill="${midFill}" stroke="${midStroke}" stroke-width="2.5"/>
+      <text x="410" y="84" text-anchor="middle" fill="${activeColor}" font-size="14" font-weight="800">${midLabel}</text>
+      <text x="410" y="110" text-anchor="middle" fill="#eef4f8" font-size="12">${midSub}</text>
+
+      <!-- Right Node -->
+      <rect x="590" y="42" width="210" height="106" rx="12" fill="#121b22" stroke="#14b8a6" stroke-width="2"/>
+      <text x="695" y="86" text-anchor="middle" fill="#eef4f8" font-size="14" font-weight="800">${item.actors.right.title}</text>
+      <text x="695" y="112" text-anchor="middle" fill="#94a8b8" font-size="12">${item.actors.right.sub}</text>
+
+      <!-- Left <-> Mid Connection -->
+      <line x1="230" y1="95" x2="305" y2="95"
+            stroke="${line1Active ? activeColor : '#253644'}"
+            stroke-width="${line1Active ? '3.5' : '2'}"
+            class="${line1Active ? 'animated-line' : ''}"/>
+      ${line1Active ? (reverse1
+        ? `<polygon points="238,89 238,101 228,95" fill="${activeColor}"/>`
+        : `<polygon points="297,89 297,101 307,95" fill="${activeColor}"/>`) : ''}
+
+      <!-- Mid <-> Right Connection -->
+      <line x1="515" y1="95" x2="590" y2="95"
+            stroke="${line2Active ? activeColor : '#253644'}"
+            stroke-width="${line2Active ? '3.5' : '2'}"
+            class="${line2Active ? 'animated-line' : ''}"/>
+      ${line2Active ? (reverse2
+        ? `<polygon points="523,89 523,101 513,95" fill="${activeColor}"/>`
+        : `<polygon points="582,89 582,101 592,95" fill="${activeColor}"/>`) : ''}
+      ${isDefense && step.flow === 'blocked'
+        ? `<text x="552" y="82" text-anchor="middle" fill="#22c55e" font-size="16" font-weight="800">✕ ပိတ်ဆို့ပြီး</text>`
+        : ''}
+    </svg>
+  `;
+}
+
+function renderAll() {
+  const item = DATA[currentAttackIdx];
+  const step = item.steps[currentStepIdx];
+
+  // Sidebar
+  const listEl = document.getElementById('attack-list');
+  listEl.innerHTML = DATA.map((d, idx) => {
+    const active = idx === currentAttackIdx;
+    const done = completedSet.has(d.id);
+    return `
+      <button type="button" class="attack-item ${active ? 'is-active' : ''} ${done ? 'is-done' : ''}" onclick="selectAttack(${idx})">
+        <span>
+          <span class="attack-item-title">${d.short}</span>
+          <span class="attack-item-sub">${d.sub}</span>
+        </span>
+        <span class="done-pill">${done ? 'ပြီးစီး' : '၅ ဆင့်'}</span>
+      </button>
+    `;
+  }).join('');
+
+  document.getElementById('progress-label').textContent = `${completedSet.size} / 5 ပြီးစီး`;
+
+  // Header
+  document.getElementById('kicker-text').textContent = `တိုက်ခိုက်မှု ${currentAttackIdx + 1} / 5`;
+  document.getElementById('main-title').textContent = item.title;
+  document.getElementById('main-desc').textContent = item.desc;
+
+  const doneBtn = document.getElementById('btn-mark-done');
+  const isDone = completedSet.has(item.id);
+  doneBtn.textContent = isDone ? '✓ လေ့လာပြီးစီးပါပြီ' : 'လေ့လာပြီးစီးကြောင်း မှတ်မည်';
+  doneBtn.style.borderColor = isDone ? 'var(--safe)' : 'var(--border)';
+  doneBtn.style.color = isDone ? 'var(--safe)' : 'var(--text)';
+
+  // SVG Canvas
+  document.getElementById('svg-stage').innerHTML = buildSvgDiagram(item, step, currentMode);
+
+  // Step Counter & 5 Step Buttons
+  document.getElementById('step-counter').textContent = `အဆင့် ${currentStepIdx + 1} / 5`;
+  const stepsGrid = document.getElementById('steps-grid');
+  stepsGrid.innerHTML = item.steps.map((s, idx) => {
+    const isCurrent = idx === currentStepIdx;
+    const tint = currentMode === 'defense' ? 'defense-tint' : 'attack-tint';
+    return `
+      <button type="button" class="step-box ${isCurrent ? 'is-current ' + tint : ''}" onclick="selectStep(${idx})">
+        <span class="step-num">အဆင့် ${idx + 1}</span>
+        <span class="step-name">${s.name}</span>
+      </button>
+    `;
+  }).join('');
+
+  // Step Detail
+  const dTitle = document.getElementById('step-detail-title');
+  const dDesc = document.getElementById('step-detail-desc');
+  if (currentMode === 'defense') {
+    dTitle.textContent = step.defenseTitle;
+    dTitle.style.color = 'var(--safe)';
+    dDesc.textContent = step.defenseDesc;
+  } else {
+    dTitle.textContent = step.attackTitle;
+    dTitle.style.color = 'var(--danger)';
+    dDesc.textContent = step.attackDesc;
+  }
+
+  // Summary Cards
+  document.getElementById('sign-text').textContent = item.sign;
+  document.getElementById('guard-text').textContent = item.guard;
+}
+
+renderAll();
+</script>
+</body>
+</html>
